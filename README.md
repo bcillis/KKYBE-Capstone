@@ -12,25 +12,25 @@
 <br/>
 </div>
 
-**Project Title:**
+**Project Title: Cost Optimizations**
 >
-> Build a software system that facilitate the management, measurement, and visualization of the outcomes-based assessment and continuous program improvement for the Canadian Engineering Universities.
+> Our mission is to explore and implement innovative transaction log theories for data storage, creating a system that reduces costs by leveraging cloud storage while minimizing trade-offs in latency and durability. By validating these approaches and building a practical demonstration, we aim to deliver insights and tools that showcase scalable, cost-efficient solutions for modern data streaming applications.
+>
+>**Faculty Advisor:**    <br/>
+>**Industry Sponsor:**  
 
-
-<br/>
-<br/>
 <div align="center">
   
-<h2 align="center"> <strong> Team Name here</strong> </h2>
-
-<img src="/env/CourseLogo.png" height="200">
+<h2 align="center"> <strong> KKYBE</strong> </h2>
+<img src="/env/KKYBE_Logo.png" height="200">
 
 | Name| Email|
-| :------- | :---: |
-|Name 1	|email1@uwo.ca|
-|Name 2	|email2@uwo.ca|
-|Name 3	|email3@uwo.ca|
-|Name 4	|email4@uwo.ca|
-|Name 5	|email5@uwo.ca|
+| :------- | :--- |
+|Blake Cillis	|bcillis2@uwo.ca|
+|Kirill Delyukin	|kdelyuki@uwo.ca|
+|Yousef Syed	|ysyed4@uwo.ca|
+|Khalid Zabalawi	|kzabala@uwo.ca|
+|Eldar Zulic	|ezulic@uwo.ca|
 
 </div>
+
