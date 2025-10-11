@@ -88,5 +88,6 @@ An item is **Done** when:
 **Product Owner (student):** Eldar Zulic — September 18, 2025  
 **Scrum Master/Facilitator (student):** Yousef Syed — September 1, 2025  
 **Faculty Advisor (coach/mentor):** Dr. Xianbin Wang
+
 **Industry Sponsor (if applicable) or Instructor as Sponsor:**  
 **Instructor (course lead oversight):**  
