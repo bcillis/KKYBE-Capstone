@@ -16,7 +16,7 @@
 >
 > Our mission is to explore and implement innovative transaction log theories for data storage, creating a system that reduces costs by leveraging cloud storage while minimizing trade-offs in latency and durability. By validating these approaches and building a practical demonstration, we aim to deliver insights and tools that showcase scalable, cost-efficient solutions for modern data streaming applications.
 >
->**Faculty Advisor:**    <br/>
+>**Faculty Advisor:**   Dr. Xianbin Wang <br/>
 >**Industry Sponsor:**  
 
 <div align="center">
