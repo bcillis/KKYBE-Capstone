@@ -4,8 +4,8 @@ from typing import Dict, Any, Optional
 from dataclasses import dataclass
 
 
-# Default pricing for different cloud providers (as of 2024)
-# All costs in USD
+# Default pricing for different cloud providers (prices subject to change)
+# All costs in USD - verify with current cloud provider pricing
 
 AZURE_PRICING = {
     'storage_per_gb_month': 0.0184,  # Hot tier

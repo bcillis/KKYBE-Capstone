@@ -21,7 +21,11 @@ from kafka_remote_tester.core.config import WorkloadConfig
 class TestDatabase:
     """Simple JSON-based database for test results."""
     
-    def __init__(self, db_path: str = "web_interface/test_history.json"):
+    def __init__(self, db_path: str = None):
+        if db_path is None:
+            # Use absolute path based on script location
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+            db_path = os.path.join(script_dir, "test_history.json")
         self.db_path = db_path
         self.ensure_db_exists()
     
