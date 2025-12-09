@@ -212,9 +212,9 @@ function refreshTests() {
 }
 
 // Close modal on outside click
-window.onclick = function(event) {
+window.addEventListener('click', function(event) {
     const modal = document.getElementById('testModal');
     if (event.target === modal) {
         closeModal();
     }
-}
+});

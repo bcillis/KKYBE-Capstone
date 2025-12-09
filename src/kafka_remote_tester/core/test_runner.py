@@ -173,11 +173,14 @@ class TestRunner:
             producer_class = TransactionalProducer
         
         for i in range(self.config.producer_count):
+            # Distribute messages per second across producers, ensuring at least 1
+            msgs_per_sec = max(1, self.config.messages_per_second // self.config.producer_count)
+            
             producer = producer_class(
                 bootstrap_servers=self.config.bootstrap_servers,
                 topic=self.config.topic,
                 message_size=self.config.message_size,
-                messages_per_second=self.config.messages_per_second // self.config.producer_count,
+                messages_per_second=msgs_per_sec,
                 duration=self.config.duration,
                 producer_id=i,
                 metrics_callback=self.metrics_collector.record_latency
