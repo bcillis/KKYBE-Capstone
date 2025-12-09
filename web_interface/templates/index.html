@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka Remote Storage Testing</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M9 9h6M9 12h6M9 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>KKYBE Testing</span>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-item active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8 12l2 2 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Run Tests
+                </a>
+                <a href="/history" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 12a9 9 0 1 0 9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Test History
+                </a>
+                <a href="/docs" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+                        <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Documentation
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>System Ready</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Run Test</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="loadPreset()">Load Preset</button>
+                </div>
+            </header>
+
+            <!-- Test Status Banner -->
+            <div id="testStatusBanner" class="status-banner" style="display: none;">
+                <div class="status-banner-content">
+                    <div class="spinner"></div>
+                    <div class="status-text">
+                        <strong>Test Running</strong>
+                        <span id="testProgress">Initializing...</span>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="stopTest()">Stop Test</button>
+            </div>
+
+            <!-- Configuration Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Test Configuration</h2>
+                    <p class="card-subtitle">Configure your Kafka remote storage test parameters</p>
+                </div>
+                
+                <form id="testForm" class="form">
+                    <!-- Kafka Configuration -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Kafka Configuration</h3>
+                        
+                        <div class="form-group">
+                            <label for="bootstrap_servers">Bootstrap Servers</label>
+                            <input 
+                                type="text" 
+                                id="bootstrap_servers" 
+                                name="bootstrap_servers" 
+                                placeholder="localhost:9092"
+                                value="localhost:9092"
+                                required>
+                            <span class="form-help">Comma-separated list of Kafka broker addresses</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="topic">Topic Name</label>
+                            <input 
+                                type="text" 
+                                id="topic" 
+                                name="topic" 
+                                placeholder="test-tiered-storage"
+                                value="test-tiered-storage"
+                                required>
+                        </div>
+                    </div>
+
+                    <!-- Workload Configuration -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Workload Configuration</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="duration">Duration (seconds)</label>
+                                <input 
+                                    type="number" 
+                                    id="duration" 
+                                    name="duration" 
+                                    value="300"
+                                    min="10"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="workload_type">Workload Type</label>
+                                <select id="workload_type" name="workload_type">
+                                    <option value="sequential">Sequential</option>
+                                    <option value="random">Random</option>
+                                    <option value="transactional">Transactional</option>
+                                    <option value="mixed">Mixed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="producer_count">Producers</label>
+                                <input 
+                                    type="number" 
+                                    id="producer_count" 
+                                    name="producer_count" 
+                                    value="2"
+                                    min="1"
+                                    max="20"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="consumer_count">Consumers</label>
+                                <input 
+                                    type="number" 
+                                    id="consumer_count" 
+                                    name="consumer_count" 
+                                    value="2"
+                                    min="1"
+                                    max="20"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="message_size">Message Size (bytes)</label>
+                                <input 
+                                    type="number" 
+                                    id="message_size" 
+                                    name="message_size" 
+                                    value="1024"
+                                    min="64"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="messages_per_second">Messages/Second</label>
+                                <input 
+                                    type="number" 
+                                    id="messages_per_second" 
+                                    name="messages_per_second" 
+                                    value="100"
+                                    min="1"
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <path d="M5 3l14 9-14 9V3z" fill="currentColor"/>
+                            </svg>
+                            Start Test
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
