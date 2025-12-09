@@ -1,0 +1,41 @@
+# Default configuration for Kafka Remote Storage Testing
+
+kafka:
+  bootstrap_servers:
+    - localhost:9092
+  topic: test-tiered-storage
+  partitions: 3
+  replication_factor: 1
+  topic_config:
+    retention.ms: 86400000  # 1 day
+    segment.ms: 3600000     # 1 hour
+
+remote_storage:
+  plugin_type: mock  # mock, azure, s3, gcs
+  cache_enabled: true
+  cache_size_mb: 1024
+  connection: {}
+
+workload:
+  duration: 300  # 5 minutes
+  producer_count: 3
+  consumer_count: 2
+  message_size: 1024  # 1 KB
+  messages_per_second: 500
+  workload_type: sequential  # sequential, random, transactional, mixed
+  key_distribution: uniform
+  enable_transactions: false
+  transaction_size: 100
+
+metrics:
+  collection_interval: 5  # seconds
+  percentiles: [50, 95, 99]
+  enable_prometheus: false
+  prometheus_port: 8000
+
+cost_simulation:
+  cloud_provider: azure  # azure, aws, gcp
+  region: us-east-1
+
+output_dir: results
+test_name: kafka_remote_storage_test
