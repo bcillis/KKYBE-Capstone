@@ -82,6 +82,8 @@ class WebInterfaceHandler(BaseHTTPRequestHandler):
             self.serve_file('web_interface/templates/index.html', 'text/html')
         elif path == '/history':
             self.serve_file('web_interface/templates/history.html', 'text/html')
+        elif path == '/docs':
+            self.serve_file('web_interface/templates/docs.html', 'text/html')
         elif path.startswith('/static/'):
             self.serve_static_file(path)
         elif path == '/api/tests':
@@ -91,6 +93,11 @@ class WebInterfaceHandler(BaseHTTPRequestHandler):
             self.serve_test_detail(test_id)
         elif path == '/api/status':
             self.serve_test_status()
+        elif path == '/api/docs':
+            self.serve_docs_list()
+        elif path.startswith('/api/doc/'):
+            doc_name = path.split('/')[-1]
+            self.serve_doc_content(doc_name)
         else:
             self.send_error(404)
     
@@ -109,6 +116,11 @@ class WebInterfaceHandler(BaseHTTPRequestHandler):
     def serve_file(self, filepath: str, content_type: str):
         """Serve a file."""
         try:
+            # Convert relative path to absolute based on script location
+            if not os.path.isabs(filepath):
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                filepath = os.path.join(script_dir, '..', filepath)
+            
             with open(filepath, 'r', encoding='utf-8') as f:
                 content = f.read()
             
@@ -228,6 +240,78 @@ class WebInterfaceHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({
             'status': 'stopping'
         }).encode('utf-8'))
+    
+    def serve_docs_list(self):
+        """Serve list of available documentation files."""
+        docs_dir = Path(__file__).parent.parent / 'docs'
+        docs = []
+        
+        # Add main docs
+        doc_files = [
+            ('QUICK_START.md', 'Quick Start Guide'),
+            ('USER_GUIDE.md', 'User Guide'),
+            ('API_REFERENCE.md', 'API Reference'),
+            ('PLUGIN_DEVELOPMENT.md', 'Plugin Development'),
+        ]
+        
+        # Also add root-level docs
+        root_docs = [
+            ('../GET_STARTED.md', 'Get Started'),
+            ('../LOCAL_TESTING.md', 'Local Testing'),
+            ('../README_APP.md', 'README'),
+        ]
+        
+        for file_path, title in doc_files:
+            full_path = docs_dir / file_path
+            if full_path.exists():
+                docs.append({
+                    'name': file_path,
+                    'title': title,
+                    'path': file_path
+                })
+        
+        for file_path, title in root_docs:
+            full_path = docs_dir / file_path
+            if full_path.exists():
+                docs.append({
+                    'name': file_path.replace('../', ''),
+                    'title': title,
+                    'path': file_path
+                })
+        
+        self.send_response(200)
+        self.send_header('Content-type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps(docs).encode('utf-8'))
+    
+    def serve_doc_content(self, doc_name: str):
+        """Serve content of a documentation file."""
+        docs_dir = Path(__file__).parent.parent / 'docs'
+        
+        # Handle different doc locations
+        if doc_name in ['GET_STARTED.md', 'LOCAL_TESTING.md', 'README_APP.md']:
+            doc_path = docs_dir / '..' / doc_name
+        else:
+            doc_path = docs_dir / doc_name
+        
+        doc_path = doc_path.resolve()
+        
+        # Security check - ensure file is in allowed directories
+        allowed_base = Path(__file__).parent.parent.resolve()
+        if not str(doc_path).startswith(str(allowed_base)):
+            self.send_error(403)
+            return
+        
+        if doc_path.exists() and doc_path.suffix == '.md':
+            with open(doc_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            self.send_response(200)
+            self.send_header('Content-type', 'text/plain; charset=utf-8')
+            self.end_headers()
+            self.wfile.write(content.encode('utf-8'))
+        else:
+            self.send_error(404)
 
 
 def run_test_background(test_id: str, params: Dict[str, Any]):
