@@ -121,6 +121,13 @@ class WebInterfaceHandler(BaseHTTPRequestHandler):
                 script_dir = os.path.dirname(os.path.abspath(__file__))
                 filepath = os.path.join(script_dir, '..', filepath)
             
+            # Security check - ensure file is in allowed directory
+            filepath = os.path.realpath(filepath)
+            allowed_base = Path(__file__).parent.parent.resolve()
+            if not filepath.startswith(str(allowed_base)):
+                self.send_error(403)
+                return
+            
             with open(filepath, 'r', encoding='utf-8') as f:
                 content = f.read()
             

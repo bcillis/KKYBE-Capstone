@@ -27,16 +27,18 @@ function markdownToHtml(markdown) {
     // Blockquotes
     html = html.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
     
-    // Unordered lists
+    // Unordered lists - mark list items
     html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
     html = html.replace(/^- (.*$)/gim, '<li>$1</li>');
     
-    // Wrap list items
-    html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+    // Wrap consecutive list items in ul tags
+    html = html.replace(/(<li>.*?<\/li>\n?)+/g, function(match) {
+        return '<ul>' + match + '</ul>';
+    });
     
     // Line breaks to paragraphs
     html = html.split('\n\n').map(p => {
-        if (!p.match(/^<[h1-6|ul|ol|pre|blockquote]/)) {
+        if (!p.match(/^<(h[1-6]|ul|ol|pre|blockquote)/)) {
             return '<p>' + p + '</p>';
         }
         return p;
