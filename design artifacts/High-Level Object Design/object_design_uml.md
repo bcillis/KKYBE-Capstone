@@ -1,59 +1,74 @@
 ```mermaid
 classDiagram
 
-    class Topic {
-        +name: String
-        +retentionPeriod: Duration
+    class Config {
+        +load(path: String)
+        +brokerList: List~String~
+        +workloadProfile: String
     }
 
-    class Partition {
-        +partitionId: Int
-        +leaderBroker: String
+    class TestRunner {
+        +run(config: Config)
+        +results: TestResults
     }
 
-    class RecordBatch {
-        +batchId: String
-        +timestamp: DateTime
+    class WorkloadProducer {
+        +start()
+        +stop()
     }
 
-    class Record {
-        +offset: Long
-        +key: String
-        +value: String
-        +timestamp: DateTime
+    class WorkloadConsumer {
+        +start()
+        +stop()
     }
 
-    class Broker {
-        +brokerId: Int
-        +host: String
-        +status: String
+    class MetricsCollector {
+        +collect()
+        +report(): MetricsReport
     }
 
-    class LogSegment {
-        +segmentId: String
-        +startOffset: Long
-        +endOffset: Long
-        +createdAt: DateTime
+    class CostCalculator {
+        +calculate(metrics: MetricsReport): CostEstimate
     }
 
-    class StorageTier {
-        +tierType: String  // e.g. "Hot" or "Cold"
-        +location: String  // disk path or S3 bucket
+    class StoragePlugin {
+        <<interface>>
+        +upload(path: String)
+        +download(key: String)
     }
 
-    class Transaction {
-        +transactionId: String
-        +state: String
-        +startedAt: DateTime
-        +committedAt: DateTime
+    class LocalPlugin {
+        +basePath: String
+    }
+
+    class S3Plugin {
+        +bucket: String
+    }
+
+    class AzurePlugin {
+        +container: String
+    }
+
+    class WebInterfaceApp {
+        +start()
+        +routes(): List~Route~
+    }
+
+    class TestResults {
+        +summary: String
+        +artifacts: List~String~
     }
 
     %% === RELATIONSHIPS AND MULTIPLICITIES ===
-    Topic "1" --> "1..*" Partition : contains >
-    Partition "1" --> "1..*" LogSegment : stores >
-    LogSegment "1" --> "1..*" RecordBatch : holds >
-    RecordBatch "1" --> "1..*" Record : includes >
-    Broker "1" --> "0..*" Partition : manages >
-    LogSegment "1" --> "1" StorageTier : resides in >
-    Transaction "1" --> "0..*" Record : affects >
+    WebInterfaceApp "1" --> "1" TestRunner : triggers >
+    TestRunner "1" --> "1" Config : uses >
+    TestRunner "1" --> "1" MetricsCollector : aggregates >
+    MetricsCollector "1" --> "1" CostCalculator : computes >
+    TestRunner "1" --> "1..*" WorkloadProducer : runs >
+    TestRunner "1" --> "1..*" WorkloadConsumer : runs >
+    TestRunner "1" --> "0..1" StoragePlugin : uploads >
+    StoragePlugin <|.. LocalPlugin
+    StoragePlugin <|.. S3Plugin
+    StoragePlugin <|.. AzurePlugin
+    TestRunner "1" --> "1" TestResults : outputs >
 ```
