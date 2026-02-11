@@ -14,7 +14,6 @@ from .interfaces import (
     ByteStream,
     ObjectMetadata,
     ObjectStoreClient,
-    RetryableObjectStoreError,
 )
 
 
@@ -75,17 +74,13 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
         self,
         inner: ObjectStoreClient,
         *,
-        max_retries: int = 0,
         enable_request_logging: bool = False,
         log_sample_rate: float = 1.0,
     ) -> None:
-        if max_retries < 0:
-            raise ValueError("max_retries must be >= 0")
         if not 0.0 <= log_sample_rate <= 1.0:
             raise ValueError("log_sample_rate must be in [0.0, 1.0]")
 
         self._inner = inner
-        self._max_retries = max_retries
         self._enable_request_logging = enable_request_logging
         self._log_sample_rate = log_sample_rate
         self._lock = threading.RLock()
@@ -154,9 +149,6 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
         with self._lock:
             self._request_logs.append(entry)
 
-    def _is_retryable(self, exc: Exception) -> bool:
-        return isinstance(exc, RetryableObjectStoreError)
-
     def _materialize_upload(self, data: ByteStream) -> bytes:
         if isinstance(data, (bytes, bytearray, memoryview)):
             return bytes(data)
@@ -171,96 +163,71 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
         return b"".join(bytes(chunk) for chunk in data)
 
     def get(self, key: str, byte_range: Optional[ByteRange] = None) -> _CountingReadStream:
-        attempt = 0
-        while True:
-            attempt += 1
-            self._increment("get_count", 1)
-            started = time.perf_counter()
-            try:
-                stream = self._inner.get(key, byte_range=byte_range)
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("get", key, "success", latency, None)
-                return _CountingReadStream(
-                    stream,
-                    lambda count: self._increment("bytes_downloaded", count),
-                )
-            except Exception as exc:
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("get", key, "error", latency, str(exc))
-                if self._is_retryable(exc) and attempt <= self._max_retries:
-                    continue
-                raise
+        self._increment("get_count", 1)
+        started = time.perf_counter()
+        try:
+            stream = self._inner.get(key, byte_range=byte_range)
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("get", key, "success", latency, None)
+            return _CountingReadStream(
+                stream,
+                lambda count: self._increment("bytes_downloaded", count),
+            )
+        except Exception as exc:
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("get", key, "error", latency, str(exc))
+            raise
 
     def put(self, key: str, data: ByteStream) -> None:
         payload = self._materialize_upload(data)
-        attempt = 0
-        while True:
-            attempt += 1
-            self._increment("put_count", 1)
-            started = time.perf_counter()
-            try:
-                self._inner.put(key, payload)
-                latency = (time.perf_counter() - started) * 1000.0
-                self._increment("bytes_uploaded", len(payload))
-                self._record_log("put", key, "success", latency, None)
-                return
-            except Exception as exc:
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("put", key, "error", latency, str(exc))
-                if self._is_retryable(exc) and attempt <= self._max_retries:
-                    continue
-                raise
+        self._increment("put_count", 1)
+        started = time.perf_counter()
+        try:
+            self._inner.put(key, payload)
+            latency = (time.perf_counter() - started) * 1000.0
+            self._increment("bytes_uploaded", len(payload))
+            self._record_log("put", key, "success", latency, None)
+            return
+        except Exception as exc:
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("put", key, "error", latency, str(exc))
+            raise
 
     def head(self, key: str) -> ObjectMetadata:
-        attempt = 0
-        while True:
-            attempt += 1
-            self._increment("head_count", 1)
-            started = time.perf_counter()
-            try:
-                metadata = self._inner.head(key)
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("head", key, "success", latency, None)
-                return metadata
-            except Exception as exc:
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("head", key, "error", latency, str(exc))
-                if self._is_retryable(exc) and attempt <= self._max_retries:
-                    continue
-                raise
+        self._increment("head_count", 1)
+        started = time.perf_counter()
+        try:
+            metadata = self._inner.head(key)
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("head", key, "success", latency, None)
+            return metadata
+        except Exception as exc:
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("head", key, "error", latency, str(exc))
+            raise
 
     def list(self, prefix: str) -> list[str]:
-        attempt = 0
-        while True:
-            attempt += 1
-            self._increment("list_count", 1)
-            started = time.perf_counter()
-            try:
-                result = self._inner.list(prefix)
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("list", prefix, "success", latency, None)
-                return result
-            except Exception as exc:
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("list", prefix, "error", latency, str(exc))
-                if self._is_retryable(exc) and attempt <= self._max_retries:
-                    continue
-                raise
+        self._increment("list_count", 1)
+        started = time.perf_counter()
+        try:
+            result = self._inner.list(prefix)
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("list", prefix, "success", latency, None)
+            return result
+        except Exception as exc:
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("list", prefix, "error", latency, str(exc))
+            raise
 
     def delete(self, key: str) -> None:
-        attempt = 0
-        while True:
-            attempt += 1
-            self._increment("delete_count", 1)
-            started = time.perf_counter()
-            try:
-                self._inner.delete(key)
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("delete", key, "success", latency, None)
-                return
-            except Exception as exc:
-                latency = (time.perf_counter() - started) * 1000.0
-                self._record_log("delete", key, "error", latency, str(exc))
-                if self._is_retryable(exc) and attempt <= self._max_retries:
-                    continue
-                raise
+        self._increment("delete_count", 1)
+        started = time.perf_counter()
+        try:
+            self._inner.delete(key)
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("delete", key, "success", latency, None)
+            return
+        except Exception as exc:
+            latency = (time.perf_counter() - started) * 1000.0
+            self._record_log("delete", key, "error", latency, str(exc))
+            raise

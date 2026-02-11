@@ -8,6 +8,7 @@ from sprint2_product.ObjectStoreClient import (
     ByteRange,
     InMemoryObjectStoreClient,
     InstrumentedObjectStoreClient,
+    RetryableObjectStoreError,
 )
 
 
@@ -24,7 +25,6 @@ def run_basic_demo() -> None:
     backend = InMemoryObjectStoreClient()
     client = InstrumentedObjectStoreClient(
         backend,
-        max_retries=2,
         enable_request_logging=True,
         log_sample_rate=1.0,
     )
@@ -62,19 +62,29 @@ def run_retry_demo() -> None:
     backend = InMemoryObjectStoreClient()
     client = InstrumentedObjectStoreClient(
         backend,
-        max_retries=3,
         enable_request_logging=True,
         log_sample_rate=1.0,
     )
 
-    # Simulate two transient failures before a successful upload.
+    # Simulate two transient failures; retries are performed by caller/harness.
     backend.fail_next("put", times=2, retryable=True, key="retry/object")
-    client.put("retry/object", b"hello-retry")
+    for _ in range(3):
+        try:
+            client.put("retry/object", b"hello-retry")
+            break
+        except RetryableObjectStoreError:
+            continue
     print("put with retries completed: retry/object")
 
-    # Simulate one transient failure before successful download.
+    # Simulate one transient failure; retry is performed by caller/harness.
     backend.fail_next("get", times=1, retryable=True, key="retry/object")
-    content = client.get("retry/object").read()
+    content = b""
+    for _ in range(2):
+        try:
+            content = client.get("retry/object").read()
+            break
+        except RetryableObjectStoreError:
+            continue
     print(f"get after retry: {content!r}")
 
     print("\nCounters (notice request counts include retries):")

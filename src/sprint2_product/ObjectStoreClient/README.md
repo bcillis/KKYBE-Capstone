@@ -16,9 +16,9 @@ It is intentionally independent from Kafka, plugins, and benchmarking harness co
   - `bytes_downloaded` (bytes actually read from response body)
   - `bytes_uploaded` (bytes actually sent on successful upload)
   - `get_count`, `put_count`, `head_count`, `list_count`, `delete_count`
-- Handles retries in a measurable way:
-  - every SDK attempt increments request count
-  - retries are counted as extra requests
+- Measures retries in a measurable way when caller/harness retries:
+  - every call attempt increments request count
+  - external retries are counted as extra requests
   - upload/download bytes are not double-counted across failed attempts
 - Supports:
   - thread-safe counters
@@ -40,25 +40,26 @@ Authoritative counters exposed by `get_counters()` and included in run summary J
   - Failed upload attempts do not add to this counter
 - `get_count`
   - Incremented once per GET attempt
-  - Retries count as additional attempts
+  - External retries count as additional attempts
 - `put_count`
   - Incremented once per PUT attempt
-  - Retries count as additional attempts
+  - External retries count as additional attempts
 - `head_count`
   - Incremented once per HEAD attempt
-  - Retries count as additional attempts
+  - External retries count as additional attempts
 - `list_count`
   - Incremented once per LIST attempt
-  - Retries count as additional attempts
+  - External retries count as additional attempts
 - `delete_count`
   - Incremented once per DELETE attempt
-  - Retries count as additional attempts
+  - External retries count as additional attempts
 
 Notes on retry semantics:
 
-- Request counters always include retries as separate operations
+- Wrapper does not perform retries internally
+- Request counters include retries only when caller/harness retries
 - Byte counters avoid double-counting failed attempts
-- Wrapper-level retries are measured directly; SDK-internal hidden retries depend on adapter visibility/configuration
+- SDK-internal hidden retries depend on adapter visibility/configuration
 
 ## What this component does not do
 
@@ -125,7 +126,6 @@ backend = InMemoryObjectStoreClient()
 # 2) Wrap it with instrumentation
 client = InstrumentedObjectStoreClient(
     backend,
-    max_retries=2,
     enable_request_logging=True,
     log_sample_rate=1.0,
 )
@@ -236,7 +236,6 @@ provider_client = S3ObjectStoreClient(s3_client=..., bucket="my-bucket")
 # Wrap with instrumentation
 object_store = InstrumentedObjectStoreClient(
     provider_client,
-    max_retries=3,
     enable_request_logging=False,  # enable for debugging
     log_sample_rate=0.1,           # if enabled, sample 10%
 )
@@ -250,8 +249,9 @@ print(object_store.get_run_summary_json())
 
 ## Retry semantics
 
-- Every attempt is counted in request counters
-- If a retry happens, it increments the same operation count again
+- Wrapper itself does not retry
+- Every call attempt observed by wrapper is counted
+- If caller/harness retries, it increments the same operation count again
 - `bytes_uploaded` increments only when `put` succeeds
 - `bytes_downloaded` increments only when response bytes are actually read from `get` stream
 

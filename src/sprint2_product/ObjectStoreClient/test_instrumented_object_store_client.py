@@ -7,7 +7,7 @@ from sprint2_product.ObjectStoreClient.in_memory_backend import InMemoryObjectSt
 from sprint2_product.ObjectStoreClient.instrumented_client import (
     InstrumentedObjectStoreClient,
 )
-from sprint2_product.ObjectStoreClient.interfaces import ByteRange
+from sprint2_product.ObjectStoreClient.interfaces import ByteRange, RetryableObjectStoreError
 
 
 class TestInstrumentedObjectStoreClient(unittest.TestCase):
@@ -39,26 +39,33 @@ class TestInstrumentedObjectStoreClient(unittest.TestCase):
         self.assertEqual(client.get_counters()["bytes_downloaded"], 3)
         self.assertEqual(client.get_counters()["get_count"], 1)
 
-    def test_retry_behavior_counts_requests_and_not_bytes_twice(self) -> None:
+    def test_external_retry_get_counts_each_attempt_and_not_bytes_twice(self) -> None:
         backend = InMemoryObjectStoreClient()
         backend.put("retry/key", b"retry-data")
         backend.fail_next("get", times=1, retryable=True, key="retry/key")
-        client = InstrumentedObjectStoreClient(backend, max_retries=2)
+        client = InstrumentedObjectStoreClient(backend)
 
-        body = client.get("retry/key")
-        data = body.read()
+        # First attempt fails, caller/harness performs retry.
+        with self.assertRaises(RetryableObjectStoreError):
+            client.get("retry/key")
+        data = client.get("retry/key").read()
 
         self.assertEqual(data, b"retry-data")
         counters = client.get_counters()
-        self.assertEqual(counters["get_count"], 2)  # initial request + one retry
+        self.assertEqual(counters["get_count"], 2)  # first attempt + external retry
         self.assertEqual(counters["bytes_downloaded"], len(data))
 
-    def test_put_retry_behavior_counts_requests_and_upload_once(self) -> None:
+    def test_external_retry_put_counts_each_attempt_and_upload_once(self) -> None:
         backend = InMemoryObjectStoreClient()
         backend.fail_next("put", times=2, retryable=True, key="put/retry")
-        client = InstrumentedObjectStoreClient(backend, max_retries=3)
+        client = InstrumentedObjectStoreClient(backend)
         payload = b"abcde"
 
+        # Two failed attempts performed by caller/harness.
+        with self.assertRaises(RetryableObjectStoreError):
+            client.put("put/retry", payload)
+        with self.assertRaises(RetryableObjectStoreError):
+            client.put("put/retry", payload)
         client.put("put/retry", payload)
 
         counters = client.get_counters()
