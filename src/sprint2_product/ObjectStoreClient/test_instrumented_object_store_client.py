@@ -1,5 +1,6 @@
 """Unit tests for the instrumented object-store client wrapper."""
 
+import io
 import json
 import unittest
 
@@ -38,6 +39,18 @@ class TestInstrumentedObjectStoreClient(unittest.TestCase):
         self.assertEqual(chunk, b"234")
         self.assertEqual(client.get_counters()["bytes_downloaded"], 3)
         self.assertEqual(client.get_counters()["get_count"], 1)
+
+    def test_put_stream_counts_uploaded_bytes(self) -> None:
+        backend = InMemoryObjectStoreClient()
+        client = InstrumentedObjectStoreClient(backend)
+        payload = b"stream-payload-123"
+
+        client.put("stream/key", io.BytesIO(payload))
+
+        counters = client.get_counters()
+        self.assertEqual(counters["put_count"], 1)
+        self.assertEqual(counters["bytes_uploaded"], len(payload))
+        self.assertEqual(backend.get("stream/key").read(), payload)
 
     def test_external_retry_get_counts_each_attempt_and_not_bytes_twice(self) -> None:
         backend = InMemoryObjectStoreClient()
@@ -113,11 +126,10 @@ class TestInstrumentedObjectStoreClient(unittest.TestCase):
         self.assertEqual(summary_before_reset["metrics"]["get_count"], 1)
         self.assertEqual(summary_before_reset["request_logs_emitted"], 2)
 
-        previous_run = summary_before_reset["run_id"]
         client.reset_counters()
         summary_after_reset = json.loads(client.get_run_summary_json())
 
-        self.assertEqual(summary_after_reset["run_id"], previous_run + 1)
+        self.assertIn("generated_at", summary_after_reset)
         self.assertEqual(summary_after_reset["metrics"]["put_count"], 0)
         self.assertEqual(summary_after_reset["metrics"]["get_count"], 0)
         self.assertEqual(summary_after_reset["request_logs_emitted"], 0)

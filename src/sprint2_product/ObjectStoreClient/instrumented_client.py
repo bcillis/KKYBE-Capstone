@@ -7,7 +7,7 @@ import random
 import threading
 import time
 from datetime import datetime, timezone
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 
 from .interfaces import (
     ByteRange,
@@ -63,6 +63,60 @@ class _CountingReadStream:
         return getattr(self._wrapped_stream, item)
 
 
+class _CountingUploadReadable:
+    """Proxy readable upload body that counts bytes read by downstream client."""
+
+    def __init__(self, wrapped: Any) -> None:
+        self._wrapped = wrapped
+        self._bytes_read = 0
+
+    @property
+    def bytes_read(self) -> int:
+        return self._bytes_read
+
+    def read(self, size: int = -1) -> bytes:
+        data = self._wrapped.read(size)
+        self._bytes_read += len(data)
+        return data
+
+    def __iter__(self) -> Iterator[bytes]:
+        if hasattr(self._wrapped, "__iter__"):
+            for chunk in self._wrapped:
+                chunk_bytes = bytes(chunk)
+                self._bytes_read += len(chunk_bytes)
+                yield chunk_bytes
+            return
+        while True:
+            chunk = self.read(64 * 1024)
+            if not chunk:
+                break
+            yield chunk
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(self._wrapped, item)
+
+
+class _CountingUploadIterable:
+    """Proxy iterable upload body that counts bytes yielded downstream."""
+
+    def __init__(self, wrapped: Any) -> None:
+        self._wrapped = wrapped
+        self._bytes_yielded = 0
+
+    @property
+    def bytes_yielded(self) -> int:
+        return self._bytes_yielded
+
+    def __iter__(self) -> Iterator[bytes]:
+        for chunk in self._wrapped:
+            chunk_bytes = bytes(chunk)
+            self._bytes_yielded += len(chunk_bytes)
+            yield chunk_bytes
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(self._wrapped, item)
+
+
 class InstrumentedObjectStoreClient(ObjectStoreClient):
     """
     Wrapper that tracks object-store request counts and transferred bytes.
@@ -86,8 +140,6 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
         self._lock = threading.RLock()
         self._counters = dict(_DEFAULT_COUNTERS)
         self._request_logs: list[dict[str, Any]] = []
-        self._run_id = 1
-        self._run_started_at = datetime.now(timezone.utc)
 
     @property
     def request_logs(self) -> list[dict[str, Any]]:
@@ -95,12 +147,10 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
             return list(self._request_logs)
 
     def reset_counters(self) -> None:
-        """Reset counters and request logs for a fresh run."""
+        """Reset counters and request logs."""
         with self._lock:
             self._counters = dict(_DEFAULT_COUNTERS)
             self._request_logs = []
-            self._run_id += 1
-            self._run_started_at = datetime.now(timezone.utc)
 
     def get_counters(self) -> dict[str, int]:
         with self._lock:
@@ -109,8 +159,6 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
     def get_run_summary(self) -> dict[str, Any]:
         with self._lock:
             return {
-                "run_id": self._run_id,
-                "run_started_at": self._run_started_at.isoformat(),
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "metrics": dict(self._counters),
                 "request_logs_emitted": len(self._request_logs),
@@ -149,19 +197,6 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
         with self._lock:
             self._request_logs.append(entry)
 
-    def _materialize_upload(self, data: ByteStream) -> bytes:
-        if isinstance(data, (bytes, bytearray, memoryview)):
-            return bytes(data)
-        if hasattr(data, "read"):
-            chunks: list[bytes] = []
-            while True:
-                chunk = data.read(64 * 1024)
-                if not chunk:
-                    break
-                chunks.append(chunk)
-            return b"".join(chunks)
-        return b"".join(bytes(chunk) for chunk in data)
-
     def get(self, key: str, byte_range: Optional[ByteRange] = None) -> _CountingReadStream:
         self._increment("get_count", 1)
         started = time.perf_counter()
@@ -179,13 +214,24 @@ class InstrumentedObjectStoreClient(ObjectStoreClient):
             raise
 
     def put(self, key: str, data: ByteStream) -> None:
-        payload = self._materialize_upload(data)
         self._increment("put_count", 1)
         started = time.perf_counter()
+        upload_size_on_success = 0
+        payload: Any = data
+        if isinstance(data, (bytes, bytearray, memoryview)):
+            upload_size_on_success = len(data)
+        elif hasattr(data, "read"):
+            payload = _CountingUploadReadable(data)
+        else:
+            payload = _CountingUploadIterable(data)
         try:
             self._inner.put(key, payload)
             latency = (time.perf_counter() - started) * 1000.0
-            self._increment("bytes_uploaded", len(payload))
+            if isinstance(payload, _CountingUploadReadable):
+                upload_size_on_success = payload.bytes_read
+            elif isinstance(payload, _CountingUploadIterable):
+                upload_size_on_success = payload.bytes_yielded
+            self._increment("bytes_uploaded", upload_size_on_success)
             self._record_log("put", key, "success", latency, None)
             return
         except Exception as exc:

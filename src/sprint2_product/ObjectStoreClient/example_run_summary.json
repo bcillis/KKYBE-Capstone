@@ -11,7 +11,5 @@
     "put_count": 10
   },
   "request_logging_enabled": true,
-  "request_logs_emitted": 43,
-  "run_id": 7,
-  "run_started_at": "2026-02-10T12:30:00.013552+00:00"
+  "request_logs_emitted": 43
 }

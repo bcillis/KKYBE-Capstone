@@ -20,6 +20,8 @@ It is intentionally independent from Kafka, plugins, and benchmarking harness co
   - every call attempt increments request count
   - external retries are counted as extra requests
   - upload/download bytes are not double-counted across failed attempts
+- Preserves upload/download call shape:
+  - upload streams/iterables are passed through (not fully buffered in wrapper)
 - Supports:
   - thread-safe counters
   - optional per-request log entries
@@ -274,4 +276,4 @@ Call `reset_counters()` before each new benchmark/test run:
 object_store.reset_counters()
 ```
 
-This clears counters/logs and increments internal `run_id`.
+This clears counters/logs. Harness/orchestration code should own run identity and run lifecycle metadata.
