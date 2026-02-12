@@ -134,6 +134,12 @@ PYTHONPATH=src python3 -m prototype.ObjectStoreClient.main \
 PYTHONPATH=src python3 -m pytest -q src/prototype/ObjectStoreClient/tests
 ```
 
+Live integration tests are included in:
+
+- `tests/test_live_s3_integration.py`
+
+They require real env configuration (`S3_LOG_BUCKET` and optionally `SUPABASE_DB_*`) and auto-skip when those values are missing.
+
 ## Example log lines
 
 Sample lines used by tests:
