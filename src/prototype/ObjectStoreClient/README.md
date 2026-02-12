@@ -66,6 +66,7 @@ Required for Supabase insert:
 - `SUPABASE_DB_NAME`
 - `SUPABASE_DB_USER`
 - `SUPABASE_DB_PASSWORD`
+- `SUPABASE_DB_SSLMODE` (optional, defaults to `require`)
 
 Used for S3 mode (optional if provided via CLI flags):
 
@@ -111,7 +112,7 @@ PYTHONPATH=src python3 -m prototype.ObjectStoreClient.main \
   --experiment-id exp-s3-001
 ```
 
-Using `.env` for S3 values:xx
+Using `.env` for S3 values:
 
 ```bash
 PYTHONPATH=src python3 -m prototype.ObjectStoreClient.main \

@@ -32,6 +32,7 @@ def _read_db_env() -> dict[str, str]:
         "dbname": os.environ["SUPABASE_DB_NAME"],
         "user": os.environ["SUPABASE_DB_USER"],
         "password": os.environ["SUPABASE_DB_PASSWORD"],
+        "sslmode": os.getenv("SUPABASE_DB_SSLMODE", "require"),
     }
 
 

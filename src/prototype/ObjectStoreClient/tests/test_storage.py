@@ -93,6 +93,7 @@ def test_insert_metric_summary_executes_expected_sql(monkeypatch: pytest.MonkeyP
         "dbname": "postgres",
         "user": "postgres",
         "password": "pw",
+        "sslmode": "require",
     }
     assert state["committed"] is True
 
