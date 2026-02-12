@@ -7,8 +7,8 @@ from pathlib import Path
 
 import coloredlogs
 
-from harness.controller import HarnessController
-from harness.models.experiment_spec import ExperimentSpec
+from prototype.controller import HarnessController
+from prototype.models.experiment_spec import ExperimentSpec
 
 
 def setup_logging(verbose: bool = False) -> None:

@@ -2,8 +2,8 @@
 
 import pytest
 
-from harness.metrics.guardrails import ThroughputGuardrail
-from harness.metrics.jmx_scraper import scrape_broker_throughput, _bytes_per_sec_to_mb_s
+from prototype.metrics.guardrails import ThroughputGuardrail
+from prototype.metrics.jmx_scraper import scrape_broker_throughput, _bytes_per_sec_to_mb_s
 
 
 class TestThroughputGuardrail:

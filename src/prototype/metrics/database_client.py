@@ -7,7 +7,7 @@ import logging
 import os
 from typing import Any, Dict, Optional
 
-from harness.metrics.run_record import RunRecord
+from prototype.metrics.run_record import RunRecord
 
 logger = logging.getLogger(__name__)
 

@@ -7,8 +7,8 @@ import time
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
 
-from harness.models.experiment_spec import ExperimentSpec
-from harness.workload.engine import WorkloadEngine
+from prototype.models.experiment_spec import ExperimentSpec
+from prototype.workload.engine import WorkloadEngine
 
 logger = logging.getLogger(__name__)
 

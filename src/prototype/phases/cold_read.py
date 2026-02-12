@@ -4,8 +4,8 @@ import logging
 import time
 from typing import Any, Callable, Dict, Optional
 
-from harness.models.experiment_spec import ExperimentSpec
-from harness.workload.engine import WorkloadEngine
+from prototype.models.experiment_spec import ExperimentSpec
+from prototype.workload.engine import WorkloadEngine
 
 logger = logging.getLogger(__name__)
 

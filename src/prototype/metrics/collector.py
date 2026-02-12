@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional
 
-from harness.metrics.run_record import compute_latency_summary
+from prototype.metrics.run_record import compute_latency_summary
 
 # Default percentiles for fetch_latency
 DEFAULT_PERCENTILES = [50, 95, 99]

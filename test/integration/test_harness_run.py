@@ -11,9 +11,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from harness.controller import HarnessController, _NoOpLifecycle
-from harness.metrics.run_record import RunRecord
-from harness.models.experiment_spec import ExperimentSpec
+from prototype.controller import HarnessController, _NoOpLifecycle
+from prototype.metrics.run_record import RunRecord
+from prototype.models.experiment_spec import ExperimentSpec
 
 
 @pytest.fixture
@@ -83,9 +83,9 @@ def test_noop_lifecycle_does_not_raise():
     noop.stop()
 
 
-@patch("harness.experiment_runner.WorkloadEngine")
-@patch("harness.experiment_runner.ColdReadManager")
-@patch("harness.experiment_runner.scrape_broker_throughput")
+@patch("prototype.experiment_runner.WorkloadEngine")
+@patch("prototype.experiment_runner.ColdReadManager")
+@patch("prototype.experiment_runner.scrape_broker_throughput")
 def test_run_single_produces_record_with_all_required_metrics(
     mock_jmx,
     mock_cold_manager_cls,
@@ -103,7 +103,7 @@ def test_run_single_produces_record_with_all_required_metrics(
     mock_engine.produce_errors = 0
     mock_engine_cls.return_value = mock_engine
 
-    from harness.experiment_runner import ExperimentRunner
+    from prototype.experiment_runner import ExperimentRunner
 
     runner = ExperimentRunner(
         spec=spec,
@@ -152,9 +152,9 @@ def test_run_single_produces_record_with_all_required_metrics(
     assert "run_end_time" in row
 
 
-@patch("harness.experiment_runner.WorkloadEngine")
-@patch("harness.experiment_runner.ColdReadManager")
-@patch("harness.experiment_runner.scrape_broker_throughput")
+@patch("prototype.experiment_runner.WorkloadEngine")
+@patch("prototype.experiment_runner.ColdReadManager")
+@patch("prototype.experiment_runner.scrape_broker_throughput")
 def test_controller_run_writes_aggregate(
     mock_jmx,
     mock_cold_manager_cls,

@@ -5,11 +5,11 @@ import logging
 from pathlib import Path
 from typing import List, Optional
 
-from harness.experiment_runner import ExperimentRunner
-from harness.lifecycle.base import ClusterLifecycle
-from harness.lifecycle.docker_manager import DockerComposeLifecycle
-from harness.metrics.run_record import RunRecord, aggregate_runs
-from harness.models.experiment_spec import ExperimentSpec
+from prototype.experiment_runner import ExperimentRunner
+from prototype.lifecycle.base import ClusterLifecycle
+from prototype.lifecycle.docker_manager import DockerComposeLifecycle
+from prototype.metrics.run_record import RunRecord, aggregate_runs
+from prototype.models.experiment_spec import ExperimentSpec
 
 logger = logging.getLogger(__name__)
 

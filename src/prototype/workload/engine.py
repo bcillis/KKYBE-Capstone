@@ -11,7 +11,7 @@ from kafka import KafkaConsumer, KafkaProducer
 from kafka.errors import KafkaError
 from kafka.structs import TopicPartition
 
-from harness.models.experiment_spec import ExperimentSpec, WorkloadParams
+from prototype.models.experiment_spec import ExperimentSpec, WorkloadParams
 
 logger = logging.getLogger(__name__)
 

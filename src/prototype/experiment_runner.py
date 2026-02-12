@@ -8,16 +8,16 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from harness.lifecycle.base import ClusterLifecycle
-from harness.metrics.collector import MetricsCollector
-from harness.metrics.database_client import DatabaseClient
-from harness.metrics.guardrails import ThroughputGuardrail
-from harness.metrics.jmx_scraper import scrape_broker_throughput
-from harness.metrics.run_record import RunRecord, compute_latency_summary
-from harness.models.experiment_spec import ExperimentSpec
-from harness.phases.cold_read_manager import ColdReadManager, OffloadVerificationStrategy
-from harness.phases.recovery import RecoveryPhase
-from harness.workload.engine import WorkloadEngine
+from prototype.lifecycle.base import ClusterLifecycle
+from prototype.metrics.collector import MetricsCollector
+from prototype.metrics.database_client import DatabaseClient
+from prototype.metrics.guardrails import ThroughputGuardrail
+from prototype.metrics.jmx_scraper import scrape_broker_throughput
+from prototype.metrics.run_record import RunRecord, compute_latency_summary
+from prototype.models.experiment_spec import ExperimentSpec
+from prototype.phases.cold_read_manager import ColdReadManager, OffloadVerificationStrategy
+from prototype.phases.recovery import RecoveryPhase
+from prototype.workload.engine import WorkloadEngine
 
 logger = logging.getLogger(__name__)
 

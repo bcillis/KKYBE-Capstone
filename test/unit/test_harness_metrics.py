@@ -4,8 +4,8 @@ import pytest
 import time
 from datetime import datetime, timezone
 
-from harness.metrics.collector import MetricsCollector
-from harness.metrics.run_record import (
+from prototype.metrics.collector import MetricsCollector
+from prototype.metrics.run_record import (
     RunRecord,
     compute_latency_summary,
     aggregate_runs,

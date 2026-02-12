@@ -4,8 +4,8 @@ import logging
 import time
 from typing import Any, Dict, Optional, Tuple
 
-from harness.lifecycle.base import ClusterLifecycle
-from harness.models.experiment_spec import ExperimentSpec
+from prototype.lifecycle.base import ClusterLifecycle
+from prototype.models.experiment_spec import ExperimentSpec
 
 logger = logging.getLogger(__name__)
 

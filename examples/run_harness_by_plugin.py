@@ -12,14 +12,14 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-# Add src to path so harness is importable when run from project root
+# Add src to path so prototype is importable when run from project root
 if (Path(__file__).resolve().parents[1] / "src").exists():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from harness.controller import HarnessController
-from harness.lifecycle.docker_manager import DockerComposeLifecycle
-from harness.metrics.run_record import RunRecord
-from harness.models.experiment_spec import ExperimentSpec
+from prototype.controller import HarnessController
+from prototype.lifecycle.docker_manager import DockerComposeLifecycle
+from prototype.metrics.run_record import RunRecord
+from prototype.models.experiment_spec import ExperimentSpec
 
 
 DEFAULT_PLUGINS = ["mock", "local"]

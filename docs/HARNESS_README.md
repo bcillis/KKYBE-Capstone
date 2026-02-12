@@ -9,7 +9,7 @@ The Harness is the **source of truth** for running repeatable Kafka experiments:
 ### Directory layout
 
 ```
-src/harness/
+src/prototype/
 ├── __init__.py
 ├── cli.py                    # CLI: --experiment, --compose, --no-cold-read, --recovery, etc.
 ├── controller.py             # HarnessController: repetitions, reset policy, aggregation
@@ -113,7 +113,7 @@ Yes. The harness can be set up and run on any machine—another person’s lapto
 ### What the other person / remote machine needs
 
 - **Same software**: Python 3.8+, pip. If they use Docker for the cluster: Docker and Docker Compose.
-- **The project**: Clone the repo (e.g. `git clone ...`) or copy the project folder so they have `src/harness/`, `harness/docker/`, `config/`, `requirements.txt`, `setup.py`, and `docs/`.
+- **The project**: Clone the repo (e.g. `git clone ...`) or copy the project folder so they have `src/prototype/`, `harness/docker/`, `config/`, `requirements.txt`, `setup.py`, and `docs/`.
 - **Install once** (from project root):
   ```bash
   pip install -r requirements.txt
@@ -152,7 +152,7 @@ Yes. The harness can be set up and run on any machine—another person’s lapto
 ### Sharing setup with someone else
 
 - **Repo**: They clone and follow the README; they use the same commands and the same `config/harness_experiment.yaml` (or a copy they edit for their `bootstrap_servers`).
-- **No repo**: Zip the project (or send `src/`, `harness/`, `config/`, `requirements.txt`, `setup.py`, `docs/`). They unzip, run `pip install -r requirements.txt` and `pip install -e .`, then run the harness. They may need to edit the experiment YAML to set `bootstrap_servers` (and `jmx_host`/`jmx_port` if using a remote broker).
+- **No repo**: Zip the project (or send `src/`, `harness/`, `config/`, `requirements.txt`, `setup.py`, `docs/`). The harness code lives under `src/prototype/`. They unzip, run `pip install -r requirements.txt` and `pip install -e .`, then run the harness. They may need to edit the experiment YAML to set `bootstrap_servers` (and `jmx_host`/`jmx_port` if using a remote broker).
 - **Supabase**: If you want all runs in one place, create the `runs` table once (e.g. in your Supabase project), share the schema from `docs/supabase_runs_schema.sql`, and have everyone set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in their environment. Then every run (from any device) can insert into the same table.
 
 So: **yes, you can use and set up this harness remotely on someone else’s device**; they install the project and either run Kafka locally with `--compose` or point the spec at a remote cluster with `--no-lifecycle`.

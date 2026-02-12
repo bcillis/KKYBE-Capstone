@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import List, Optional
 
-from harness.lifecycle.base import ClusterLifecycle
+from prototype.lifecycle.base import ClusterLifecycle
 
 logger = logging.getLogger(__name__)
 
