@@ -9,10 +9,12 @@ A comprehensive Python application for testing and evaluating Kafka remote stora
 - **[API Reference](docs/API_REFERENCE.md)** - Complete API documentation
 - **[Plugin Development](docs/PLUGIN_DEVELOPMENT.md)** - Create custom plugins
 - **[Web Interface](web_interface/README.md)** - Visual testing interface
+- Deployment kkybe.pages.dev - Web Deployment
 
 ## ✨ Features
 
 ### Core Testing Framework
+
 - ✅ **Plugin Testing**: Modular interface for different RemoteLogStorage implementations
 - ✅ **Metrics Collection**: Latency (P50/P95/P99), throughput, operations tracking
 - ✅ **Cost Simulation**: Estimate cloud costs (Azure, AWS S3, GCP)
@@ -20,12 +22,14 @@ A comprehensive Python application for testing and evaluating Kafka remote stora
 - ✅ **Detailed Reporting**: JSON results with comprehensive analytics
 
 ### Remote Storage Plugins
+
 - ✅ **Local File Plugin**: Development/testing without cloud
 - ✅ **Azure Blob Plugin**: Production Azure environments
 - ✅ **S3 Plugin**: Production AWS environments
 - ✅ **Extensible**: Create custom plugins easily
 
 ### Professional Web Interface
+
 - ✅ **Dark UI**: Clean, Linear-inspired design
 - ✅ **Test Control**: Configure and run tests visually
 - ✅ **Real-time Monitoring**: Live test status updates
@@ -182,6 +186,7 @@ kafka-remote-test --version
 This is a capstone project for SE 4450 at Western University.
 
 ### Team KKYBE
+
 - Blake Cillis
 - Kirill Delyukin
 - Yousef Syed
