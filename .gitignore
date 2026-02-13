@@ -188,12 +188,3 @@ htmlcov/
 # Temporary files
 *.tmp
 tmp/
-
-# macOS
-.DS_Store
-
-# Harness / experiment output (generated per run)
-harness_results/
-cold_read_results/
-validation_results/
-docs/COMMIT_GUIDE.md
