@@ -7,13 +7,13 @@ import os
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-from kafka_remote_tester.core.config import WorkloadConfig, TestConfig
-from kafka_remote_tester.metrics.collector import MetricsCollector
-from kafka_remote_tester.metrics.cost_calculator import CostCalculator
-from kafka_remote_tester.workloads.producer import (
+from ..core.config import WorkloadConfig, TestConfig
+from ..metrics.collector import MetricsCollector
+from ..metrics.cost_calculator import CostCalculator
+from ..workloads.producer import (
     SequentialProducer, RandomProducer, TransactionalProducer
 )
-from kafka_remote_tester.workloads.consumer import WorkloadConsumer, SeekingConsumer
+from ..workloads.consumer import WorkloadConsumer, SeekingConsumer
 
 logger = logging.getLogger(__name__)
 

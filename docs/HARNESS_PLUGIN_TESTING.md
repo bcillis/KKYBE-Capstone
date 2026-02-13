@@ -49,19 +49,19 @@ When you run the harness with this spec, every run record (and Supabase row) wil
 
 **Option A – Manual: different spec per plugin**
 
-- Copy your base spec (e.g. `config/harness_experiment.yaml`) to `config/harness_local.yaml`, `config/harness_azure.yaml`, etc.
+- Copy your base spec (e.g. `src/prototype/config/harness_experiment.yaml`) to `src/prototype/config/harness_local.yaml`, `src/prototype/config/harness_azure.yaml`, etc.
 - In each file, set `plugin_type` (and optionally `layout_type`, `notes`) to match that plugin.
 - Run the harness once per file:
 
 ```bash
 # Local plugin run
-PYTHONPATH=src harness -e config/harness_local.yaml -c harness/docker -o harness_results/local
+PYTHONPATH=src harness -e src/prototype/config/harness_local.yaml -c src/prototype/harness/docker -o harness_results/local
 
 # Azure plugin run (use a spec that points to Kafka configured for Azure tiered storage)
-PYTHONPATH=src harness -e config/harness_azure.yaml -c harness/docker -o harness_results/azure
+PYTHONPATH=src harness -e src/prototype/config/harness_azure.yaml -c src/prototype/harness/docker -o harness_results/azure
 
 # S3 plugin run
-PYTHONPATH=src harness -e config/harness_s3.yaml -c harness/docker -o harness_results/s3
+PYTHONPATH=src harness -e src/prototype/config/harness_s3.yaml -c src/prototype/harness/docker -o harness_results/s3
 ```
 
 Then compare `harness_results/<plugin>/aggregate.json` or query Supabase filtered by `plugin_type`.
@@ -93,16 +93,16 @@ If Kafka is **not** configured with a remote storage plugin, the harness still r
 
 ## Step 4: Run Harness per Plugin Script (Optional)
 
-A small script can run the harness once per plugin type so you don’t maintain multiple YAML files. Example location: `examples/run_harness_by_plugin.py`. It:
+A small script can run the harness once per plugin type so you don’t maintain multiple YAML files. Example location: `src/prototype/examples/run_harness_by_plugin.py`. It:
 
-1. Loads a base experiment spec (e.g. `config/harness_experiment.yaml`).
+1. Loads a base experiment spec (e.g. `src/prototype/config/harness_experiment.yaml`).
 2. For each plugin type (`mock`, `local`, `azure`, `s3`), overrides `plugin_type` (and optionally `layout_type`, `notes`).
 3. Runs the harness (with or without Docker lifecycle) and writes output to e.g. `harness_results/<plugin_type>/` or relies on Supabase for storage.
 
 You can run it like:
 
 ```bash
-PYTHONPATH=src python examples/run_harness_by_plugin.py --spec config/harness_experiment.yaml --plugins local azure s3 --compose harness/docker
+PYTHONPATH=src python src/prototype/examples/run_harness_by_plugin.py --spec src/prototype/config/harness_experiment.yaml --plugins local azure s3 --compose src/prototype/harness/docker
 ```
 
 Then compare results in `harness_results/` or in Supabase by `plugin_type`.

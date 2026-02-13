@@ -7,7 +7,7 @@ with performance metrics and cost simulation.
 
 __version__ = "0.1.0"
 
-from kafka_remote_tester.core.test_runner import TestRunner
-from kafka_remote_tester.core.config import WorkloadConfig
+from .core.test_runner import TestRunner
+from .core.config import WorkloadConfig
 
 __all__ = ["TestRunner", "WorkloadConfig"]

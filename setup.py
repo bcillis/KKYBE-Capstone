@@ -1,6 +1,13 @@
+from pathlib import Path
+
 from setuptools import setup, find_packages
 
-with open("README_APP.md", "r", encoding="utf-8") as fh:
+_readme_path = Path("src/prototype/README_APP.md")
+if not _readme_path.exists():
+    # Backward compatibility with older repo layout.
+    _readme_path = Path("README_APP.md")
+
+with open(_readme_path, "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(

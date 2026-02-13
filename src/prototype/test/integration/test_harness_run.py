@@ -59,7 +59,7 @@ def test_spec_from_yaml_loads_harness_config():
     """Load real harness experiment YAML; ensure spec has workload and optional layout/notes."""
     config_path = Path(__file__).resolve().parents[2] / "config" / "harness_experiment.yaml"
     if not config_path.exists():
-        pytest.skip("config/harness_experiment.yaml not found")
+        pytest.skip("src/prototype/config/harness_experiment.yaml not found")
     spec = ExperimentSpec.from_yaml(str(config_path))
     assert spec.name
     assert spec.workload_params.message_size > 0

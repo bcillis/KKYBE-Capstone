@@ -9,7 +9,7 @@ The Harness is the **source of truth** for running repeatable Kafka experiments:
 ### Directory layout
 
 ```
-src/harness/
+src/prototype/harness/
 ├── __init__.py
 ├── cli.py                    # CLI: --experiment, --compose, --no-cold-read, --recovery, etc.
 ├── controller.py             # HarnessController: repetitions, reset policy, aggregation
@@ -32,10 +32,10 @@ src/harness/
     ├── run_record.py       # RunRecord, to_runs_row(), compute_latency_summary, aggregate_runs
     └── database_client.py  # Supabase: insert one row per run into `runs` table
 
-harness/docker/
+src/prototype/harness/docker/
 └── docker-compose.yml      # Single-broker Kafka + Zookeeper (ports 9092, 9999 JMX)
 
-config/
+src/prototype/config/
 ├── harness_experiment.yaml  # Example experiment spec
 └── ...                      # Other YAML configs
 
@@ -75,7 +75,7 @@ docs/
 
 ### How Docker sets up the cluster
 
-- **Location**: `harness/docker/docker-compose.yml`.
+- **Location**: `src/prototype/harness/docker/docker-compose.yml`.
 - **Services**:
   - **zookeeper**: Confluent Zookeeper; client port 2181; health check on 2181.
   - **kafka-1**: Single Confluent Kafka broker; depends on Zookeeper.
@@ -113,7 +113,7 @@ Yes. The harness can be set up and run on any machine—another person’s lapto
 ### What the other person / remote machine needs
 
 - **Same software**: Python 3.8+, pip. If they use Docker for the cluster: Docker and Docker Compose.
-- **The project**: Clone the repo (e.g. `git clone ...`) or copy the project folder so they have `src/harness/`, `harness/docker/`, `config/`, `requirements.txt`, `setup.py`, and `docs/`.
+- **The project**: Clone the repo (e.g. `git clone ...`) or copy the project folder so they have `src/prototype/harness/`, `src/prototype/harness/docker/`, `src/prototype/config/`, `requirements.txt`, `setup.py`, and `docs/`.
 - **Install once** (from project root):
   ```bash
   pip install -r requirements.txt
@@ -128,7 +128,7 @@ Yes. The harness can be set up and run on any machine—another person’s lapto
 - On that machine: clone/copy the project, install as above, then run exactly as you would locally:
   ```bash
   cd /path/to/KKYBE
-  PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose harness/docker -o harness_results
+  PYTHONPATH=src harness --experiment src/prototype/config/harness_experiment.yaml --compose src/prototype/harness/docker -o harness_results
   ```
 - Docker will start Kafka on that machine; the spec’s `bootstrap_servers: [localhost:9092]` and `jmx_host: 127.0.0.1` work as-is. No change needed for “someone else’s device” as long as they run the harness there too.
 
@@ -151,7 +151,7 @@ Yes. The harness can be set up and run on any machine—another person’s lapto
 
 ### Sharing setup with someone else
 
-- **Repo**: They clone and follow the README; they use the same commands and the same `config/harness_experiment.yaml` (or a copy they edit for their `bootstrap_servers`).
+- **Repo**: They clone and follow the README; they use the same commands and the same `src/prototype/config/harness_experiment.yaml` (or a copy they edit for their `bootstrap_servers`).
 - **No repo**: Zip the project (or send `src/`, `harness/`, `config/`, `requirements.txt`, `setup.py`, `docs/`). They unzip, run `pip install -r requirements.txt` and `pip install -e .`, then run the harness. They may need to edit the experiment YAML to set `bootstrap_servers` (and `jmx_host`/`jmx_port` if using a remote broker).
 - **Supabase**: If you want all runs in one place, create the `runs` table once (e.g. in your Supabase project), share the schema from `docs/supabase_runs_schema.sql`, and have everyone set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in their environment. Then every run (from any device) can insert into the same table.
 
@@ -180,10 +180,10 @@ cd /path/to/KKYBE
 # export SUPABASE_SERVICE_ROLE_KEY=your-key
 
 # Run experiment: lifecycle from compose, cold-read enabled, output to harness_results
-PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose harness/docker --output-dir harness_results
+PYTHONPATH=src harness --experiment src/prototype/config/harness_experiment.yaml --compose src/prototype/harness/docker --output-dir harness_results
 ```
 
-- The harness will run `docker compose up -d` in `harness/docker`, wait until the cluster is healthy, run the experiment (repetitions from the spec), then run `docker compose down`.
+- The harness will run `docker compose up -d` in `src/prototype/harness/docker`, wait until the cluster is healthy, run the experiment (repetitions from the spec), then run `docker compose down`.
 - Results: `harness_results/run_<uuid>.json`, `harness_results/raw/latency_<id>.json`, `harness_results/aggregate.json`. If Supabase is configured, one row per run is inserted into `runs`.
 
 ### 2. Run without lifecycle (Kafka already running)
@@ -191,7 +191,7 @@ PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose har
 If Kafka is already running (e.g. you started it yourself or use a remote cluster):
 
 ```bash
-PYTHONPATH=src harness --experiment config/harness_experiment.yaml --no-lifecycle --output-dir harness_results
+PYTHONPATH=src harness --experiment src/prototype/config/harness_experiment.yaml --no-lifecycle --output-dir harness_results
 ```
 
 - Set `bootstrap_servers` (and optionally `jmx_host`/`jmx_port`) in the spec to match your cluster.
@@ -200,7 +200,7 @@ PYTHONPATH=src harness --experiment config/harness_experiment.yaml --no-lifecycl
 ### 3. Skip cold-read (produce only)
 
 ```bash
-PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose harness/docker --no-cold-read -o harness_results
+PYTHONPATH=src harness --experiment src/prototype/config/harness_experiment.yaml --compose src/prototype/harness/docker --no-cold-read -o harness_results
 ```
 
 ### 4. Enable recovery phase (stop/start broker, measure recovery_latency_ms)
@@ -208,29 +208,29 @@ PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose har
 Requires lifecycle (so the harness can stop/start the broker):
 
 ```bash
-PYTHONPATH=src harness --experiment config/harness_experiment.yaml --compose harness/docker --recovery -o harness_results
+PYTHONPATH=src harness --experiment src/prototype/config/harness_experiment.yaml --compose src/prototype/harness/docker --recovery -o harness_results
 ```
 
 ### 5. Verbose logging
 
 ```bash
-PYTHONPATH=src harness -e config/harness_experiment.yaml -c harness/docker -v -o harness_results
+PYTHONPATH=src harness -e src/prototype/config/harness_experiment.yaml -c src/prototype/harness/docker -v -o harness_results
 ```
 
 ### 6. Manually start/stop the cluster (same as the harness uses)
 
 ```bash
 # Start
-cd harness/docker && docker compose up -d
+cd src/prototype/harness/docker && docker compose up -d
 
-# Wait until healthy (or run the harness with --compose harness/docker)
+# Wait until healthy (or run the harness with --compose src/prototype/harness/docker)
 # Then run harness with --no-lifecycle if you prefer not to let the harness manage lifecycle
 
 # Stop
-cd harness/docker && docker compose down
+cd src/prototype/harness/docker && docker compose down
 
 # Clean reset (wipe volumes)
-cd harness/docker && docker compose down -v && docker compose up -d
+cd src/prototype/harness/docker && docker compose down -v && docker compose up -d
 ```
 
 ---
@@ -288,7 +288,7 @@ workload_params:
 | Goal | How |
 |------|-----|
 | Define experiments | YAML/JSON spec (plugin, workload, repetitions, reset, bootstrap, topic, guardrails, JMX). |
-| Run cluster locally | Use `--compose harness/docker`; harness runs `docker compose up -d` and `down`. |
+| Run cluster locally | Use `--compose src/prototype/harness/docker`; harness runs `docker compose up -d` and `down`. |
 | Connect to cluster | Set `bootstrap_servers: [localhost:9092]` for Docker Kafka on the host; JMX at `127.0.0.1:9999`. |
 | Produce/consume | WorkloadEngine with fixed message size/count and run_id. |
 | Cold-read | Produce > retention, wait for offload, consume from offset 0; latency at consumer boundary. |
@@ -315,7 +315,7 @@ To use the harness to **test and compare remote storage plugins** (local, Azure,
 **Quick start – run harness once per plugin:**
 
 ```bash
-PYTHONPATH=src python examples/run_harness_by_plugin.py --spec config/harness_experiment.yaml --plugins mock local azure s3 --compose harness/docker -o harness_results
+PYTHONPATH=src python src/prototype/examples/run_harness_by_plugin.py --spec src/prototype/config/harness_experiment.yaml --plugins mock local azure s3 --compose src/prototype/harness/docker -o harness_results
 ```
 
 This runs the harness for each of `mock`, `local`, `azure`, `s3` (with the same base spec), writes output under `harness_results/<plugin_type>/`, and prints a short summary. Omit `--compose` and add `--no-lifecycle` if Kafka is already running.

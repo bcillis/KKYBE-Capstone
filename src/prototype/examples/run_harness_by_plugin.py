@@ -3,8 +3,8 @@
 Run the harness once per plugin type so you can compare metrics across plugins.
 
 Usage:
-  PYTHONPATH=src python examples/run_harness_by_plugin.py --spec config/harness_experiment.yaml --plugins local azure s3
-  PYTHONPATH=src python examples/run_harness_by_plugin.py -e config/harness_experiment.yaml -p local -c harness/docker -o results/by_plugin
+  PYTHONPATH=src python src/prototype/examples/run_harness_by_plugin.py --spec src/prototype/config/harness_experiment.yaml --plugins local azure s3
+  PYTHONPATH=src python src/prototype/examples/run_harness_by_plugin.py -e src/prototype/config/harness_experiment.yaml -p local -c src/prototype/harness/docker -o results/by_plugin
 """
 
 import argparse
@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-# Add src to path so harness is importable when run from project root
-if (Path(__file__).resolve().parents[1] / "src").exists():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+# Add repo `src/` to sys.path when invoked directly.
+_src_path = Path(__file__).resolve().parents[3] / "src"
+if _src_path.exists():
+    sys.path.insert(0, str(_src_path))
 
 from harness.controller import HarnessController
 from harness.lifecycle.docker_manager import DockerComposeLifecycle

@@ -5,8 +5,8 @@ import logging
 import sys
 import coloredlogs
 
-from kafka_remote_tester.core.test_runner import TestRunner
-from kafka_remote_tester.core.config import WorkloadConfig
+from .core.test_runner import TestRunner
+from .core.config import WorkloadConfig
 
 
 def setup_logging(verbose: bool = False):
