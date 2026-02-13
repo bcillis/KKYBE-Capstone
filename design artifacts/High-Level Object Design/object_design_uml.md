@@ -2,169 +2,169 @@ classDiagram
 direction LR
 
 class Config {
-  +load(path: String)
-  +brokerList: List~String~
-  +workloadProfile: String
-  +pluginId: String
-  +outputDir: String
-  +objectStoreEndpoint: String
++load(path: String)
++brokerList: List~String~
++workloadProfile: String
++pluginId: String
++outputDir: String
++objectStoreEndpoint: String
 }
 
 class KafkaRemoteTestRunner {
-  +run(config: Config)
-  +resetCluster()
-  +results: TestResults
++run(config: Config)
++resetCluster()
++results: TestResults
 }
 
 class WorkloadPlan {
-  +messageSize: int
-  +messageCount: long
-  +producerConcurrency: int
-  +topic: String
-  +partitionCount: int
++messageSize: int
++messageCount: long
++producerConcurrency: int
++topic: String
++partitionCount: int
 }
 
 class WorkloadProducer {
-  +start(plan: WorkloadPlan)
-  +stop()
++start(plan: WorkloadPlan)
++stop()
 }
 
 class WorkloadConsumer {
-  +start(plan: WorkloadPlan)
-  +stop()
-  +coldRead()
++start(plan: WorkloadPlan)
++stop()
++coldRead()
 }
 
 class MetricsCollector {
-  <<interface>>
-  +start()
-  +stop()
-  +collect(): MetricsReport
+<<interface>>
++start()
++stop()
++collect(): MetricsReport
 }
 
 class KafkaMetricsCollector {
-  +source: String
++source: String
 }
 
 class SystemMetricsCollector {
-  +source: String
++source: String
 }
 
 class MetricsReport {
-  +bytesTransferred: long
-  +requestCount: long
-  +latencyP50ms: double
-  +latencyP95ms: double
-  +latencyP99ms: double
-  +recoveryTimeMs: long
-  +producerThroughputMBps: double
-  +consumerThroughputMBps: double
++bytesTransferred: long
++requestCount: long
++latencyP50ms: double
++latencyP95ms: double
++latencyP99ms: double
++recoveryTimeMs: long
++producerThroughputMBps: double
++consumerThroughputMBps: double
 }
 
 class CostCalculator {
-  +calculate(m: MetricsReport): CostEstimate
-  +pricePerGB: double
-  +pricePerRequest: double
++calculate(m: MetricsReport): CostEstimate
++pricePerGB: double
++pricePerRequest: double
 }
 
 class CostEstimate {
-  +bytesCost: double
-  +requestCost: double
-  +totalCost: double
++bytesCost: double
++requestCost: double
++totalCost: double
 }
 
 class StoragePlugin {
-  <<interface>>
-  +upload(path: String)
-  +download(key: String)
-  +rangeGet(key: String, start: long, end: long)
+<<interface>>
++upload(path: String)
++download(key: String)
++rangeGet(key: String, start: long, end: long)
 }
 
 class StoragePluginLoader {
-  +load(pluginId: String): StoragePlugin
++load(pluginId: String): StoragePlugin
 }
 
 class LocalPlugin {
-  +basePath: String
++basePath: String
 }
 
 class S3Plugin {
-  +bucket: String
++bucket: String
 }
 
 class AzurePlugin {
-  +container: String
++container: String
 }
 
 class RemoteLogLayoutStrategy {
-  <<interface>>
-  +writeLayout()
-  +readLayout()
+<<interface>>
++writeLayout()
++readLayout()
 }
 
 class SegmentBasedLayout {
-  +segmentObject: String
-  +indexObject: String
++segmentObject: String
++indexObject: String
 }
 
 class ManifestChunkedLayout {
-  +chunkSizeBytes: int
-  +manifestObject: String
-  +chunkPrefix: String
++chunkSizeBytes: int
++manifestObject: String
++chunkPrefix: String
 }
 
 class RangeAwareSelectiveFetch {
-  +windowBytes: int
-  +expandOnSequentialReads: bool
++windowBytes: int
++expandOnSequentialReads: bool
 }
 
 class ResultAggregator {
-  +aggregate(runId: String): TestResults
-  +exportCSV()
-  +exportJSON()
++aggregate(runId: String): TestResults
++exportCSV()
++exportJSON()
 }
 
 class ResultStore {
-  +write(results: TestResults)
-  +read(runId: String): TestResults
-  +listRuns(): List~String~
++write(results: TestResults)
++read(runId: String): TestResults
++listRuns(): List~String~
 }
 
 class WebInterfaceApp {
-  +start()
-  +routes(): List~Route~
-  +getRunStatus(runId: String)
-  +getResults(runId: String)
++start()
++routes(): List~Route~
++getRunStatus(runId: String)
++getResults(runId: String)
 }
 
 class ErrorHandler {
-  +withRetry(op)
-  +timeoutMs: int
-  +fallbackToLocal: bool
++withRetry(op)
++timeoutMs: int
++fallbackToLocal: bool
 }
 
 class RetryPolicy {
-  +maxRetries: int
-  +baseDelayMs: int
-  +exponentialBackoff: bool
++maxRetries: int
++baseDelayMs: int
++exponentialBackoff: bool
 }
 
 class TestResults {
-  +runId: String
-  +summary: String
-  +metrics: MetricsReport
-  +cost: CostEstimate
-  +artifacts: List~String~
++runId: String
++summary: String
++metrics: MetricsReport
++cost: CostEstimate
++artifacts: List~String~
 }
 
 WebInterfaceApp "1" --> "1" KafkaRemoteTestRunner : triggers
 KafkaRemoteTestRunner "1" --> "1" Config : uses
 KafkaRemoteTestRunner "1" --> "1" WorkloadPlan : configures
 
-KafkaRemoteTestRunner "1" --> "1..*" WorkloadProducer : runs
-KafkaRemoteTestRunner "1" --> "1..*" WorkloadConsumer : runs
+KafkaRemoteTestRunner "1" --> "1.._" WorkloadProducer : runs
+KafkaRemoteTestRunner "1" --> "1.._" WorkloadConsumer : runs
 
-KafkaRemoteTestRunner "1" --> "1..*" MetricsCollector : collects
+KafkaRemoteTestRunner "1" --> "1..\*" MetricsCollector : collects
 MetricsCollector <|.. KafkaMetricsCollector
 MetricsCollector <|.. SystemMetricsCollector
 
@@ -173,7 +173,7 @@ CostCalculator "1" --> "1" CostEstimate : outputs
 
 KafkaRemoteTestRunner "1" --> "1" ResultAggregator : aggregates
 ResultAggregator "1" --> "1" ResultStore : persists
-ResultStore "1" --> "0..*" TestResults : stores
+ResultStore "1" --> "0..\*" TestResults : stores
 
 KafkaRemoteTestRunner "1" --> "1" StoragePluginLoader : loads
 StoragePluginLoader "1" --> "0..1" StoragePlugin : returns

@@ -37,6 +37,7 @@ setup(
     entry_points={
         "console_scripts": [
             "kafka-remote-test=kafka_remote_tester.cli:main",
+            "harness=prototype.cli:main",
         ],
     },
 )
