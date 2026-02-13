@@ -74,6 +74,8 @@ Used for S3 mode (optional if provided via CLI flags):
 - `S3_LOG_PREFIX`
 - `AWS_REGION`
 - `AWS_PROFILE`
+- `S3_TRAFFIC_BUCKET` (optional, for live put/get/head/list/delete integration test)
+- `S3_TRAFFIC_PREFIX` (optional, default test prefix)
 
 Load `.env` into your shell:
 
@@ -139,6 +141,8 @@ Live integration tests are included in:
 - `tests/test_live_s3_integration.py`
 
 They require real env configuration (`S3_LOG_BUCKET` and optionally `SUPABASE_DB_*`) and auto-skip when those values are missing.
+
+Live operation smoke test also supports real S3 data-plane calls (`put/get/head/list/delete`) when `S3_TRAFFIC_BUCKET` is set.
 
 ## Example log lines
 
