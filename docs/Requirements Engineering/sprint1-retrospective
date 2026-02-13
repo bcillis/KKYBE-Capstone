@@ -1,0 +1,52 @@
+SE4450_Unit 5_Sprint 1 phase
+
+Sprint 1 Retrospective — Team Notes
+
+Team’s reflections on what went well during Sprint 1:
+
+- Collaboration and communication
+  - We maintained frequent communication (quick check-ins + async updates), this helped unblock work quickly.
+  - Task ownership was clear for core areas (plugins, metrics, ect), and handoffs were smooth when changes crossed boundaries.
+
+- Technical workflow that supported steady progress
+  - The repository structure and separation of concerns made it easier to add features without breaking others.
+  - Using a configuration-driven approach (YAML configs) reduced hardcoding and enabled repeatable runs across environments.
+  - A plugin model for storage/backends allowed us to keep the main testing logic stable while experimenting with integrations.
+
+- End-to-end product increment achieved
+  - We delivered an end-to-end increment that demonstrates the intended user value: running tests/workloads, collecting metrics, and presenting outputs (including a web interface/history).
+  - The increment was demoable because we kept the “happy path” experience functional early and iterated from there.
+
+- Practices that helped meet the Sprint 1 goal
+  - Breaking work into small, mergeable chunks reduced integration risk.
+  - Documentation-first habits (README/quick start/local testing notes) helped keep the team aligned.
+  - Early attention to architecture (core vs plugins vs UI) avoided large rewrites and helped features land predictably.
+
+Actionable improvements (process, technical, and team practices) planned for Sprint 2:
+
+- Sprint goal clarity + “layman” explanation (advisor feedback)
+  - Start Sprint 2 with a single-sentence sprint goal and a short paragraph version that a non–software-engineering audience can understand.
+  - Add a “Why this matters” section to Sprint 2 review/demo materials to reinforce the goal and problem statement.
+
+- Expand solution exploration before implementation (advisor feedback)
+  - After refining the problem statement, explicitly brainstorm and document at least 2–3 solution approaches before coding.
+  - Compare/contrast solutions using a simple decision matrix (impact, effort, risk, novelty, maintainability) and record why we chose one.
+
+- Build in a novelty/impact checkpoint (advisor feedback)
+  - Define what “novelty” means for our scope (even a ~5% measurable improvement in cost/latency/reliability/observability counts).
+  - Add a Sprint 2 task to identify at least one measurable improvement target and how we will validate it.
+
+- Architecture communication improvements (advisor feedback)
+  - Update and include a concise architecture diagram in demos and reports (components + data flow).
+  - Prepare a 1–2 minute architecture walkthrough script for the sprint review to keep it consistent and accessible.
+
+- Testing and quality improvements
+  - Increase unit test coverage around config parsing, metrics calculations, and plugin boundaries.
+  - Add a small set of “smoke tests” or scripted local runs to validate the end-to-end flow before demos.
+
+- Planning, estimation, and task breakdown
+  - Break larger work items into tasks sized to complete within 1–2 working sessions.
+  - Add acceptance criteria per backlog item (inputs, expected outputs, and a simple verification step).
+
+- Team practices and advisor touchpoints (advisor feedback)
+  - Schedule more frequent advisor meetings/touchpoints with an agenda shared in advance.

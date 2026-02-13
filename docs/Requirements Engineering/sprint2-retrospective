@@ -1,0 +1,53 @@
+Sprint 2 Retrospective — Team Notes
+
+## 1. Went Well
+
+### S3 Log-Based Metrics System Implementation (S2-06)
+• **What worked and why**: We successfully completed the Python application for extracting object-store cost metrics directly from AWS S3 Server Access Logs and storing aggregated results in Postgres (Supabase). This approach proved superior because it measures operations as observed by S3 itself, eliminating the need for SDK instrumentation or plugin wrapping.
+  - S3 logging infrastructure was successfully enabled and validated
+  - Log parsing and metric extraction logic was implemented and tested against sample logs
+  - Time-window filtering and aggregation logic handled retries correctly by capturing them as separate log entries
+  - Metrics storage in Postgres/Supabase was established and validated
+
+### Comprehensive Metrics Collection Strategy (S2-06)
+• **What worked and why**: We defined a complete set of metrics derived from S3 logs (bytes_downloaded, bytes_uploaded, get_count, put_count, head_count, list_count, delete_count) that provide reproducible, AWS-grounded measurements for layout comparison experiments. The metric pipeline is complete and fully functional, meeting the goal of eliminating manual instrumentation overhead.
+
+### Clear Architecture and Task Coordination
+• **What worked and why**: Breaking the S3 metrics work into discrete, measurable components (logging, parsing, aggregation, storage, validation) created clear ownership domains. Even though integration tasks remain, the completed metrics system provides a stable foundation.
+
+---
+
+## 2. To Improve
+
+### Test Harness Integration Readiness
+• **What did not work / pain point**: The test harness does not yet trigger log extraction after each run or define experiment start/end timestamps. This gap creates uncertainty about experiment window boundaries and introduces risk of overlapping or misaligned measurements. The dependency on the harness delayed full end-to-end validation.
+  - Recommendation: Establish clear ownership and integration acceptance criteria upfront to avoid late-stage surprises.
+
+### Plugin Coordination and Experiment Isolation
+• **What did not work / pain point**: The plugin has not yet been coordinated to use the dedicated benchmark bucket or ensure that background S3 traffic is avoided during experiment windows. This creates potential for contaminated metrics and non-deterministic results.
+  - Recommendation: Define and enforce experiment isolation boundaries (key prefixes, time windows, traffic controls) as part of the integration contract.
+
+### Integration Testing and Validation
+• **What did not work / pain point**: We did not establish a comprehensive test harness to validate the end-to-end flow (experiment setup → S3 operations → log extraction → metrics aggregation → results validation) before sprint close. This increases integration risk in Sprint 3.
+  - Recommendation: Dedicate time to integration testing with real S3 operations in controlled environments early in the sprint.
+
+### Documentation of Integration Points
+• **What did not work / pain point**: The handoff points between the metrics system, test harness, and plugin were not explicitly documented with examples. This increases the risk of misunderstanding during integration in Sprint 3.
+  - Recommendation: Create a brief integration guide documenting data flow, required API calls, and error handling expectations.
+
+---
+
+## 3. Not Done Items from Sprint 2
+
+### Not Done Item 1: Test Harness Integration (assigned: Yousef)
+• **Story/Task ID + short title**: S2-04 (Build Pluggable Test Harness) - Test Harness Integration for S3 Metrics Extraction
+• **Reason not completed**: The metrics system implementation took the full sprint; integration was deferred to ensure the core metrics pipeline was stable and thoroughly validated. Integration was also dependent on finalizing the exact harness API and experiment coordination protocol.
+• **Plan**: Complete in pre-design phase. Coordinate with metrics system owner to define exact harness-to-metrics interfaces (experiment metadata, timestamp passing, error handling). Establish integration tests with sample S3 workloads.
+
+### Not Done Item 2: Plugin Coordination and Experiment Isolation
+• **Story/Task ID + short title**: S2-04 (Build Pluggable Test Harness) - Plugin S3 Traffic Isolation and Experiment Metadata Integration
+• **Reason not completed**: Required coordination with plugin owner and finalization of the experiment isolation strategy. The metrics system dependency was not fully resolved until late in the sprint, pushing plugin coordination to Sprint 3.
+• **Plan**: Complete in Sprint 3 before pre-design phase. Define and implement:
+  - Dedicated benchmark bucket routing in the plugin
+  - Background traffic suppression during experiment windows
+  - Metadata sharing mechanism with the metrics system
