@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "20251209_185750",
+    "status": "failed",
+    "error": "NoBrokersAvailable",
+    "completed_at": "2025-12-09T18:57:55.619046"
+  },
+  {
+    "id": "20251209_183831",
+    "status": "failed",
+    "error": "NoBrokersAvailable",
+    "completed_at": "2025-12-09T18:38:36.484268"
+  },
+  {
+    "id": "20251209_182742",
+    "status": "failed",
+    "error": "NoBrokersAvailable",
+    "completed_at": "2025-12-09T18:27:47.138042"
+  },
+  {
+    "id": "20251209_180755",
+    "status": "failed",
+    "error": "NoBrokersAvailable",
+    "completed_at": "2025-12-09T18:08:00.329439"
+  }
+]
