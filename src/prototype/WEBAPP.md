@@ -2,6 +2,10 @@
 
 This `src/prototype/WebApp` directory contains a **SvelteKit + TypeScript + TailwindCSS** dashboard for comparing tiered storage experiment designs.
 
+## Deployment
+
+Deployed at: kkybe.pages.dev
+
 ## What this dashboard compares
 
 - Baseline (broker-coupled tiered storage)
