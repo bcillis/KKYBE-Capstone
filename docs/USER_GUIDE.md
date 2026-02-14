@@ -16,7 +16,20 @@ Welcome to the comprehensive user guide for the Kafka Remote Storage Testing Fra
 
 ## Introduction
 
+## Web app instructions
+
+Go to `docs/WEBAPP.md`
+
+## Object Store Client Insturctions
+
+Go to `docs/OBJECT_STORE_CLIENT.md`
+
+## Test Harness Instructions
+
+Go to `HARNESS_PLUGIN_TESTING.md` and `HARNESS_README.md`
+
 This framework helps you:
+
 - Test different Kafka remote storage plugin implementations
 - Measure performance metrics (latency, throughput)
 - Estimate cloud storage costs
@@ -163,6 +176,7 @@ python app.py
 ### Workload Types
 
 #### Sequential
+
 - Keys are generated sequentially
 - Best for testing ordered writes
 - Predictable access patterns
@@ -174,6 +188,7 @@ workload:
 ```
 
 #### Random
+
 - Random key generation
 - Simulates random access patterns
 - Good for cache testing
@@ -181,10 +196,11 @@ workload:
 ```yaml
 workload:
   workload_type: random
-  key_distribution: uniform  # or zipfian
+  key_distribution: uniform # or zipfian
 ```
 
 #### Transactional
+
 - Uses Kafka transactions
 - Tests exactly-once semantics
 - Higher latency, guaranteed ordering
@@ -197,6 +213,7 @@ workload:
 ```
 
 #### Mixed
+
 - Combines reads and writes
 - Random seeking for consumers
 - Most realistic workload
@@ -280,7 +297,7 @@ PRODUCE:
   Median: 10.23 ms
   P95: 25.67 ms
   P99: 45.12 ms
-  
+
 CONSUME:
   Count: 148500
   Mean: 8.34 ms
@@ -289,12 +306,14 @@ CONSUME:
 ```
 
 **Interpretation:**
+
 - **Mean**: Average latency (can be skewed by outliers)
 - **Median (P50)**: Middle value (more representative)
 - **P95**: 95% of requests faster than this
 - **P99**: 99% of requests faster than this
 
 **Good values:**
+
 - Produce P95 < 50ms
 - Consume P95 < 30ms
 - P99/P95 ratio < 2 (consistent performance)
@@ -312,6 +331,7 @@ PRODUCE:
 ```
 
 **Key Indicators:**
+
 - **Ops/sec**: Messages per second
 - **MB/sec**: Bandwidth utilization
 - Compare to target rates
@@ -330,6 +350,7 @@ Cache Hit Rate: 93.28%
 ```
 
 **What to look for:**
+
 - **High cache hit rate** (>90%): Good cache sizing
 - **Frequent fetches**: May need more local retention
 - **Many copies**: Consider segment size tuning
@@ -350,6 +371,7 @@ Projected Monthly Cost: $56.38
 ```
 
 **Cost Optimization Tips:**
+
 1. Increase segment size to reduce PUT operations
 2. Tune cache size to minimize GET operations
 3. Use regional storage near Kafka cluster
@@ -435,15 +457,15 @@ class MyPlugin(RemoteStoragePlugin):
     def _initialize(self):
         # Setup your storage backend
         pass
-    
+
     def copy_segment(self, segment, data):
         # Upload logic
         return segment_id
-    
+
     def fetch_segment(self, segment_id, offset, length):
         # Download logic
         return data
-    
+
     # Implement other required methods...
 ```
 
@@ -460,15 +482,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      
+
       - name: Install dependencies
         run: pip install -r requirements.txt
-      
+
       - name: Run Kafka test
         run: |
           kafka-remote-test --quick --duration 60 \
             --output-dir results/ci
-      
+
       - name: Upload results
         uses: actions/upload-artifact@v2
         with:
@@ -483,6 +505,7 @@ jobs:
 **Problem**: Cannot connect to Kafka brokers
 
 **Solutions**:
+
 1. Verify bootstrap servers are correct
 2. Check network connectivity: `telnet localhost 9092`
 3. Ensure Kafka is running: `kafka-topics.sh --list --bootstrap-server localhost:9092`
@@ -493,6 +516,7 @@ jobs:
 **Problem**: Test crashes with OOM errors
 
 **Solutions**:
+
 1. Reduce producer/consumer count
 2. Decrease message size
 3. Lower messages per second
@@ -504,6 +528,7 @@ jobs:
 **Problem**: Tests run very slowly
 
 **Solutions**:
+
 1. Check Kafka broker CPU/memory
 2. Verify network latency
 3. Tune producer/consumer configs:
@@ -517,6 +542,7 @@ jobs:
 **Problem**: Costs seem incorrect
 
 **Solutions**:
+
 1. Verify cloud provider is correct
 2. Check custom pricing if provided
 3. Review actual cloud bills for accuracy
@@ -527,6 +553,7 @@ jobs:
 **Problem**: Remote storage plugin fails
 
 **Solutions**:
+
 1. Check credentials (environment variables)
 2. Verify bucket/container exists
 3. Check permissions (read/write/list)
