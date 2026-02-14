@@ -1,0 +1,54 @@
+{
+  "run_id": "b871d3f9-8387-4bcc-b657-cb0df29187ca",
+  "experiment_name": "cold-read-test",
+  "repetition": 0,
+  "timestamp": "2026-02-13T22:47:50Z",
+  "config": {
+    "name": "cold-read-test",
+    "plugin_type": "mock",
+    "chunk_size_mb": 128,
+    "workload_params": {
+      "message_size": 1024,
+      "message_count": 150000,
+      "partition_count": 6,
+      "replication_factor": 1,
+      "producer_count": 4,
+      "consumer_count": 2,
+      "messages_per_second": 2000,
+      "log_retention_bytes": 52428800
+    },
+    "repetitions": 1,
+    "reset_policy": "full_reset",
+    "layout_type": null,
+    "notes": null,
+    "bootstrap_servers": [
+      "localhost:9092"
+    ],
+    "topic": "harness-experiment-topic"
+  },
+  "summary_stats": {
+    "messages_produced": 150000,
+    "messages_sent": 150000,
+    "bytes_produced": 153600000,
+    "message_size_bytes": 1024,
+    "producer_count": 4,
+    "consumer_count": 2,
+    "notes": null,
+    "run_id": "b871d3f9-8387-4bcc-b657-cb0df29187ca",
+    "layout_type": "mock",
+    "run_start_time": 1771022669.299579,
+    "run_end_time": 1771022870.464052,
+    "total_bytes_produced": 153600000,
+    "total_bytes_consumed": 0,
+    "recovery_latency_ms": null,
+    "producer_throughput_mb_s": null,
+    "consumer_throughput_mb_s": null,
+    "fetch_latency_p50_ms": null,
+    "fetch_latency_p95_ms": null,
+    "fetch_latency_p99_ms": null
+  },
+  "raw_series_path": null,
+  "raw_latency_path": null,
+  "valid": false,
+  "invalid_reason": "Throughput guardrail FAILED: actual=0.73 MB/s, expected=0.10 MB/s, deviation=628.1% > 20.0%"
+}
