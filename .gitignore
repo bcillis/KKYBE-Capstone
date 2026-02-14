@@ -151,6 +151,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+!src/prototype/WebApp/src/lib/
+!src/prototype/WebApp/src/lib/**
 lib64/
 parts/
 sdist/
