@@ -14,8 +14,6 @@ Welcome to the comprehensive user guide for the Kafka Remote Storage Testing Fra
 8. [Advanced Usage](#advanced-usage)
 9. [Troubleshooting](#troubleshooting)
 
-## Introduction
-
 ## Web app instructions
 
 Go to `docs/WEBAPP.md`
@@ -27,6 +25,12 @@ Go to `docs/OBJECT_STORE_CLIENT.md`
 ## Test Harness Instructions
 
 Go to `HARNESS_PLUGIN_TESTING.md` and `HARNESS_README.md`
+
+## Deployment
+
+https://2a0e326a.kkybe.pages.dev/
+
+## Introduction
 
 This framework helps you:
 
