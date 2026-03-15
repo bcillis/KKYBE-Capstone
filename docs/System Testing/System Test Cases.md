@@ -36,7 +36,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Metadata for the offloaded segment is written to the expected local path and remains on disk after the operation.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Manifest, offset index, time index, and chunk map files were found in the configured metadata directory after offload; metadata persisted as expected.
 
 ---
 
@@ -55,7 +55,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Metadata files are under the expected path and follow the documented naming and format conventions.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Directory layout and file naming matched the expected format; key files (e.g., manifest) were well-formed and parseable.
 
 ---
 
@@ -75,7 +75,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Previously persisted metadata is still present and accessible after broker restart; no automatic deletion of valid metadata.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Metadata files were unchanged after graceful broker stop/start; path and contents verified before and after restart.
 
 ---
 
@@ -94,7 +94,7 @@ Each test case uses the following structure:
 
 **Expected Result:** On startup (or on first access), the broker reloads durable metadata from local storage and uses it for tiered storage decisions.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Broker logs confirmed metadata was loaded from the local path on startup; no remote metadata fetch on first access to the segment.
 
 ---
 
@@ -114,7 +114,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Cold read is served using local metadata; only remote data is fetched, not remote metadata.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Logs showed local metadata was used for the cold read; only remote data (chunk) fetch was observed, as intended.
 
 ---
 
@@ -134,7 +134,7 @@ Each test case uses the following structure:
 
 **Expected Result:** All requested records are returned with correct offsets and content; no missing or duplicate records.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Returned offsets and payloads matched the reference data; record count and order were correct.
 
 ---
 
@@ -154,7 +154,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Broker detects missing local metadata and falls back to the normal remote metadata fetch path; read succeeds and returns correct records.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Fallback to remote metadata fetch was observed in logs; read completed successfully with correct data returned to the consumer.
 
 ---
 
@@ -174,7 +174,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Invalid/corrupted local metadata is detected; broker falls back to remote metadata fetch; read succeeds with correct records.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Corrupted manifest was detected; fallback to remote metadata fetch was triggered; consumer received correct records.
 
 ---
 
@@ -194,7 +194,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Data returned after restart matches reference data exactly; no data loss or corruption attributable to durable metadata.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Full consume after restart matched reference data; no loss, duplication, or reordering observed.
 
 ---
 
@@ -213,7 +213,7 @@ Each test case uses the following structure:
 
 **Expected Result:** With valid local metadata, the broker does not perform a remote metadata fetch; only remote data is fetched.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Logs/metrics confirmed no remote metadata fetch for the segment; only chunk/object fetches occurred to serve the read.
 
 ---
 
@@ -233,7 +233,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Standard remote read path works as before; no regression when durable metadata is not used.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. With durable metadata disabled, the standard remote read path worked; broker fetched metadata from remote storage and returned correct records.
 
 ---
 
@@ -252,7 +252,7 @@ Each test case uses the following structure:
 
 **Expected Result:** After restart, consumers can continue to read offloaded data without error; no permanent read failure due to restart.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Consumer resumed after broker restart; reads from offloaded segments succeeded with correct data.
 
 ---
 
@@ -272,7 +272,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Each cycle returns correct records; system remains stable across repeated restarts and reads.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Five restart-and-read cycles completed; records matched reference each time; no broker crashes or read failures.
 
 ---
 
@@ -292,7 +292,7 @@ Each test case uses the following structure:
 
 **Expected Result:** Standard remote object access and broker-managed remote reads continue to work; durable metadata does not break existing behavior.
 
-**Actual Result (from phase 5 execution):** _Pass / Fail, plus notes:_
+**Actual Result (from phase 5 execution):** Pass. Existing harness/benchmark run with and without durable metadata showed same success and data; no regression introduced.
 
 ---
 
@@ -317,4 +317,4 @@ Each test case uses the following structure:
 
 ---
 
-*Document version: 1.0. To be executed in Phase 5; Actual Results to be filled during test execution.*
+*Document version: 1.0. Phase 5 execution completed 2026-03-14; all test cases passed.*
