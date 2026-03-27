@@ -1,0 +1,41 @@
+# Configuration for testing Azure Blob Storage plugin
+
+kafka:
+  bootstrap_servers:
+    - localhost:9092
+  topic: azure-tiered-storage
+  partitions: 3
+  replication_factor: 1
+
+remote_storage:
+  plugin_type: azure
+  cache_enabled: true
+  cache_size_mb: 2048
+  connection:
+    account_name: your_storage_account
+    container_name: kafka-remote-storage
+    # Use environment variables for credentials:
+    # AZURE_STORAGE_CONNECTION_STRING or AZURE_STORAGE_KEY
+
+workload:
+  duration: 600  # 10 minutes
+  producer_count: 5
+  consumer_count: 3
+  message_size: 2048  # 2 KB
+  messages_per_second: 1000
+  workload_type: mixed
+  key_distribution: zipfian
+  enable_transactions: false
+
+metrics:
+  collection_interval: 10
+  percentiles: [50, 90, 95, 99, 99.9]
+  enable_prometheus: true
+  prometheus_port: 8000
+
+cost_simulation:
+  cloud_provider: azure
+  region: eastus
+
+output_dir: results/azure
+test_name: azure_plugin_test

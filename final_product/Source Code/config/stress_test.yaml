@@ -1,0 +1,38 @@
+# Stress test configuration for high throughput scenarios
+
+kafka:
+  bootstrap_servers:
+    - localhost:9092
+    - localhost:9093
+    - localhost:9094
+  topic: stress-test-topic
+  partitions: 12
+  replication_factor: 2
+
+remote_storage:
+  plugin_type: mock
+  cache_enabled: true
+  cache_size_mb: 4096
+
+workload:
+  duration: 1800  # 30 minutes
+  producer_count: 10
+  consumer_count: 8
+  message_size: 4096  # 4 KB
+  messages_per_second: 5000
+  workload_type: random
+  key_distribution: uniform
+  enable_transactions: false
+
+metrics:
+  collection_interval: 5
+  percentiles: [50, 75, 90, 95, 99, 99.9]
+  enable_prometheus: true
+  prometheus_port: 8000
+
+cost_simulation:
+  cloud_provider: aws
+  region: us-east-1
+
+output_dir: results/stress
+test_name: stress_test

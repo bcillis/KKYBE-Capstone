@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Env (optional: uncomment to avoid committing secrets)
+# .env
+# backend/.env
+
+# OS
+.DS_Store
+Thumbs.db
